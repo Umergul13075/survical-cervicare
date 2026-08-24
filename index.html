@@ -1,0 +1,2021 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PhysioSync – Conditions We Treat</title>
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#e11d48" />
+    <link rel="apple-touch-icon" href="physiosync-icon.png" />
+    <script>
+      (function () {
+        var t = localStorage.getItem("pah-theme");
+        if (!t)
+          t = matchMedia("(prefers-color-scheme:light)").matches
+            ? "light"
+            : "dark";
+        if (t === "light")
+          document.documentElement.setAttribute("data-theme", "light");
+      })();
+    </script>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="reveal.js?v=3"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400..700&family=Noto+Sans+Arabic:wght@100..900&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://static.sketchfab.com/api/sketchfab-viewer-1.12.1.js"></script>
+    <style>
+      /* index.html intentionally keeps its OWN distinct :root palette (stark
+   black/white marketing look, different from the rose-dark theme shared by
+   the other 3 pages) — this overrides styles.css's shared tokens of the same
+   names by CSS source order (this block loads after the <link>), which is
+   why it's still declared here rather than merged. Reset/.edge-glow/.reveal/
+   keyframes that WERE byte-identical to the shared version were removed. */
+      body.lang-ur .jf-title,
+      body.lang-ur .jf-desc,
+      body.lang-ur .gate-title,
+      body.lang-ur .gate-sub,
+      body.lang-ur .footer-desc {
+        font-family:
+          "Noto Nastaliq Urdu", "Noto Sans Arabic", sans-serif !important;
+        line-height: 2.3;
+      }
+      /* .jf-title sits in a bottom-anchored overlay sized to fit its content —
+   Nastaliq's usual 2.3 line-height (fine for wrapping paragraphs) made this
+   single/double-line heading tall enough to push its own top off-screen
+   above the viewport. A smaller ratio still gives the diagonal strokes
+   room without ballooning the block's total height. */
+      /* Measured live: Noto Nastaliq Urdu's actual painted glyph height runs
+   about 2.5x its font-size (verified via getClientRects() - consecutive
+   wrapped lines were overlapping by ~45px at line-height:1.7, well short
+   of what the font needs). line-height must clear that ratio or wrapped
+   lines visually collide/cut into each other; font-size is pulled down
+   to compensate so the block doesn't grow too tall again. */
+      body.lang-ur .jf-title {
+        font-size: clamp(1.5rem, 3.6vw, 2.7rem) !important;
+        line-height: 2.6 !important;
+      }
+      :root {
+        --brand: #e11d48;
+        --accent: #fb7185;
+        --purple: #8b5cf6;
+        --blue: #3b82f6;
+        --bg: #000;
+        --bg-strong: #000;
+        --heading: #fff;
+        --text: #fff;
+        --muted: #cbd5e1;
+        --submuted: #94a3b8;
+        --glass: rgba(0, 0, 0, 0.7);
+        --glass-strong: rgba(0, 0, 0, 0.96);
+        --w04: rgba(255, 255, 255, 0.04);
+        --w05: rgba(255, 255, 255, 0.05);
+        --w06: rgba(255, 255, 255, 0.06);
+        --w08: rgba(255, 255, 255, 0.08);
+        --w10: rgba(255, 255, 255, 0.1);
+      }
+      :root[data-theme="light"] {
+        --bg: #f4f5f7;
+        --bg-strong: #ffffff;
+        --heading: #0f172a;
+        --text: #1e293b;
+        --muted: #475569;
+        --submuted: #64748b;
+        --glass: rgba(255, 255, 255, 0.85);
+        --glass-strong: rgba(255, 255, 255, 0.97);
+        --w04: rgba(15, 23, 42, 0.045);
+        --w05: rgba(15, 23, 42, 0.055);
+        --w06: rgba(15, 23, 42, 0.065);
+        --w08: rgba(15, 23, 42, 0.09);
+        --w10: rgba(15, 23, 42, 0.12);
+      }
+
+      #joint-focus {
+        position: relative;
+      }
+      .jf-sticky {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        width: 100%;
+        overflow: hidden;
+        background: var(--bg-strong);
+      }
+
+      /* pointer-events:none — this model's camera is driven entirely by scroll
+   position (setCameraLookAt per panel via ScrollTrigger); it was never meant
+   to be manually orbited/zoomed. Sketchfab's own viewer has default mouse-wheel
+   zoom and drag-to-orbit controls, and since this iframe sits under the
+   cursor for the whole scroll-jacked section, every scroll attempt was being
+   captured by Sketchfab's internal camera zoom instead of reaching the page
+   — the page never scrolled, so the region-to-region focus animation never
+   advanced and all the user saw was the model zooming in/out. */
+      #sketchfab-frame {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: none;
+        background: var(--bg-strong);
+        pointer-events: none;
+      }
+      .jf-loading {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+        background: var(--bg-strong);
+        transition: opacity 0.6s;
+      }
+      .jf-loading.hide {
+        opacity: 0;
+        pointer-events: none;
+      }
+      /* .page-loader (full-page transition splash), .loader-logo/.loader-brand/
+   .loader-sub (the liquid-fill logo + text it's built from) now live in
+   styles.css, shared across every page. */
+
+      .jf-overlay-grad {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        /* Guarantees contrast for the always-white jf-title/jf-desc text regardless
+     of theme or exactly how tall that text block is (varies by language) —
+     previously near-transparent from 0-35%, so a shorter/differently-
+     positioned heading (e.g. Urdu's different line-height) could end up
+     against an almost-unfiltered light background in light mode. */
+        background: linear-gradient(
+          180deg,
+          rgba(15, 23, 42, 0.35) 0%,
+          rgba(15, 23, 42, 0.3) 40%,
+          rgba(15, 23, 42, 0.9) 100%
+        );
+      }
+
+      .jf-dot {
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--brand);
+        box-shadow:
+          0 0 0 4px rgba(225, 29, 72, 0.25),
+          0 0 16px rgba(225, 29, 72, 0.7);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 4;
+        transform: translate(-50%, -50%);
+        transition:
+          opacity 0.4s ease,
+          left 0.8s ease,
+          top 0.8s ease;
+      }
+      .jf-dot.active {
+        opacity: 1;
+        animation: jfDotPulse 1.8s ease-in-out infinite;
+      }
+      @keyframes jfDotPulse {
+        0%,
+        100% {
+          box-shadow:
+            0 0 0 4px rgba(225, 29, 72, 0.25),
+            0 0 16px rgba(225, 29, 72, 0.7);
+        }
+        50% {
+          box-shadow:
+            0 0 0 9px rgba(225, 29, 72, 0.12),
+            0 0 22px rgba(225, 29, 72, 0.9);
+        }
+      }
+
+      .jf-line {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 3;
+        opacity: 0;
+        transition: opacity 0.4s ease;
+      }
+      .jf-line.active {
+        opacity: 1;
+      }
+      .jf-line line {
+        stroke: var(--brand);
+        stroke-width: 1.5;
+        stroke-dasharray: 4 4;
+      }
+
+      #jf-debug {
+        position: fixed;
+        bottom: 10px;
+        left: 10px;
+        z-index: 9999;
+        background: rgba(0, 0, 0, 0.7);
+        color: var(--accent);
+        font-family: monospace;
+        font-size: 0.75rem;
+        padding: 8px 12px;
+        border-radius: 8px;
+      }
+      #jf-debug-toggle {
+        pointer-events: auto;
+        cursor: pointer;
+        background: var(--brand);
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        padding: 4px 10px;
+        font-size: 0.75rem;
+        font-family: monospace;
+        margin-right: 8px;
+      }
+      #jf-debug-catch {
+        position: absolute;
+        inset: 0;
+        z-index: 50;
+        cursor: crosshair;
+        display: none;
+      }
+      #jf-debug-catch.on {
+        display: block;
+      }
+
+      .jf-overlay {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        z-index: 5;
+        width: min(560px, 92vw);
+        padding: 48px 56px;
+        text-align: right;
+        pointer-events: none;
+      }
+      @media (max-width: 768px) {
+        .jf-overlay {
+          padding: 28px 24px;
+          text-align: left;
+          width: 100%;
+        }
+      }
+
+      .jf-tag {
+        display: inline-block;
+        font-weight: 700;
+        font-size: 0.72rem;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--brand);
+        margin-bottom: 10px;
+        text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+      }
+      /* jf-overlay-grad keeps a fixed dark gradient behind this text regardless of
+   site theme, so it stays fixed light — using the theme's heading/muted
+   colors here would turn it dark-on-dark against that gradient. The
+   text-shadow is a second, position-independent layer of contrast on top of
+   that gradient (belt-and-suspenders, since the gradient's darkest band is
+   fixed but this text block's height/position varies by language). */
+      .jf-title {
+        font-size: clamp(2.4rem, 6vw, 5rem);
+        font-weight: 900;
+        line-height: 1;
+        margin-bottom: 14px;
+        letter-spacing: -0.02em;
+        text-transform: uppercase;
+        color: #fff;
+        background: linear-gradient(
+          100deg,
+          #fff 30%,
+          var(--accent) 46%,
+          var(--purple) 50%,
+          var(--accent) 54%,
+          #fff 70%
+        );
+        background-size: 300% 100%;
+        background-position: 100% 0;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: jfTitleShimmer 6s ease-in-out infinite;
+        filter: drop-shadow(0 2px 16px rgba(0, 0, 0, 0.55))
+          drop-shadow(0 1px 4px rgba(0, 0, 0, 0.65))
+          drop-shadow(0 0 20px rgba(225, 29, 72, 0.4));
+      }
+      @keyframes jfTitleShimmer {
+        0% {
+          background-position: 180% 0;
+        }
+        50% {
+          background-position: -80% 0;
+        }
+        100% {
+          background-position: 180% 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .jf-title {
+          animation: none;
+          background: none;
+          -webkit-text-fill-color: #fff;
+          color: #fff;
+        }
+      }
+      .jf-desc {
+        color: #cbd5e1;
+        font-size: 1rem;
+        line-height: 1.75;
+        margin-bottom: 18px;
+        margin-left: auto;
+        text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
+      }
+      @media (max-width: 768px) {
+        .jf-desc {
+          margin-left: 0;
+        }
+      }
+      .jf-conditions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+        justify-content: flex-end;
+      }
+      @media (max-width: 768px) {
+        .jf-conditions {
+          justify-content: flex-start;
+        }
+      }
+      .jf-cond-pill {
+        font-size: 0.74rem;
+        font-weight: 600;
+        color: var(--brand);
+        background: rgba(225, 29, 72, 0.15);
+        border: 1px solid rgba(225, 29, 72, 0.35);
+        padding: 5px 14px;
+        border-radius: 100px;
+      }
+      .jf-ex-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-left: auto;
+        pointer-events: auto;
+        background: rgba(225, 29, 72, 0.1);
+        border: 1px solid rgba(225, 29, 72, 0.3);
+        border-radius: 100px;
+        padding: 9px 18px;
+        text-decoration: none;
+        color: #fff;
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-size: 0.82rem;
+        transition:
+          background 0.2s,
+          transform 0.2s;
+      }
+      .jf-ex-link:hover {
+        background: rgba(225, 29, 72, 0.2);
+        transform: translateY(-1px);
+      }
+      .jf-ex-link svg {
+        width: 15px;
+        height: 15px;
+        stroke: var(--brand);
+        flex-shrink: 0;
+      }
+      .jf-ex-lbl {
+        font-size: 0.62rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--brand);
+        font-weight: 700;
+      }
+      #ov-ex-name {
+        font-weight: 700;
+      }
+      @media (max-width: 768px) {
+        .jf-ex-link {
+          margin-left: 0;
+        }
+      }
+
+      /* pointer-events:none — these are invisible scroll-jacking spacers with no
+   content of their own (ScrollTrigger just watches them scroll past), but
+   since they come after .jf-sticky in DOM order at the same stacking level,
+   they were sitting on top of and silently swallowing clicks on the sticky
+   overlay's real interactive content (the "Related Exercise" link) even
+   though nothing about them is visible. */
+      .jf-panels {
+        position: relative;
+        margin-top: -100vh;
+        pointer-events: none;
+      }
+      .jf-panel {
+        height: 100vh;
+      }
+
+      /* NAVBAR */
+      .navbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 200;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 32px;
+        background: var(--glass);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--w06);
+      }
+      .nav-logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: var(--heading);
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-weight: 800;
+        font-size: 1.1rem;
+        letter-spacing: 0.04em;
+      }
+      .brand-icon,
+      .brand-text {
+        width: auto;
+        display: block;
+      }
+      .brand-text-light {
+        display: none;
+      }
+      :root[data-theme="light"] .brand-text-dark {
+        display: none;
+      }
+      :root[data-theme="light"] .brand-text-light {
+        display: block;
+      }
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+      }
+      .nav-link {
+        color: var(--muted);
+        text-decoration: none;
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-weight: 600;
+        font-size: 0.82rem;
+        letter-spacing: 0.04em;
+        transition: color 0.2s;
+      }
+      .nav-link:hover {
+        color: var(--heading);
+      }
+      .nav-cta {
+        background: var(--brand);
+        color: #fff;
+        text-decoration: none;
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-weight: 700;
+        font-size: 0.78rem;
+        letter-spacing: 0.05em;
+        padding: 8px 20px;
+        border-radius: 100px;
+        transition:
+          opacity 0.2s,
+          transform 0.2s;
+      }
+      .nav-cta:hover {
+        opacity: 0.88;
+        transform: translateY(-1px);
+      }
+      .nav-cta:active {
+        transform: scale(0.95);
+      }
+      .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .theme-tgl {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: var(--w05);
+        border: 1px solid var(--w10);
+        color: var(--heading);
+        cursor: pointer;
+        transition: all 0.2s;
+        flex-shrink: 0;
+      }
+      .theme-tgl:hover {
+        background: var(--w08);
+        border-color: var(--w12);
+        transform: scale(1.1) rotate(-8deg);
+      }
+      .theme-tgl:active {
+        transform: scale(0.9);
+      }
+      .theme-tgl svg {
+        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      /* Always visible (not just mobile) — Conditions/About have no other nav
+   entry point since the plain text links were removed from the navbar. */
+      .nav-ham {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 5px;
+        cursor: pointer;
+        background: none;
+        border: none;
+        margin-left: 2px;
+      }
+      .nav-ham span {
+        display: block;
+        width: 20px;
+        height: 2px;
+        background: var(--heading);
+        border-radius: 1px;
+      }
+      .nav-mob-menu {
+        display: none;
+        position: fixed;
+        top: 62px;
+        left: 0;
+        right: 0;
+        z-index: 199;
+        background: var(--glass-strong);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--w08);
+        padding: 12px 20px;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .nav-mob-menu.open {
+        display: flex;
+      }
+      .nav-mob-menu a {
+        color: var(--muted);
+        text-decoration: none;
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-weight: 600;
+        font-size: 0.88rem;
+        padding: 12px 6px;
+        border-radius: 8px;
+        transition: background 0.2s;
+      }
+      .nav-mob-menu a:hover {
+        background: var(--w06);
+        color: var(--heading);
+      }
+      @media (max-width: 768px) {
+        .nav-links {
+          display: none;
+        }
+        .nav-cta {
+          display: none;
+        }
+        .nav-ham {
+          display: flex;
+        }
+        .navbar {
+          padding: 14px 12px;
+        }
+        .nav-actions {
+          gap: 8px;
+        }
+      }
+
+      /* ACCOUNT GATE */
+      .gate-overlay {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 9999;
+        background: var(--bg-strong);
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        overflow-y: auto;
+      }
+      .gate-overlay.hidden {
+        display: none;
+      }
+      .gate-box {
+        width: 100%;
+        max-width: 440px;
+        background: var(--w04);
+        border: 1px solid var(--w08);
+        border-radius: 20px;
+        padding: 40px 32px;
+        margin: auto 0;
+      }
+      .gate-logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        justify-content: center;
+        margin-bottom: 8px;
+      }
+      .gate-logo span {
+        color: var(--brand);
+      }
+      .gate-title {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-weight: 800;
+        font-size: 1.4rem;
+        text-align: center;
+        margin-bottom: 6px;
+        color: var(--heading);
+      }
+      .gate-sub {
+        color: var(--submuted);
+        font-size: 0.85rem;
+        text-align: center;
+        margin-bottom: 28px;
+      }
+      .gate-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 14px;
+        margin-bottom: 14px;
+      }
+      .gate-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+      }
+      .gate-field label {
+        font-size: 0.72rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--submuted);
+        font-weight: 600;
+      }
+      .gate-field input,
+      .gate-field select {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        background: var(--w05);
+        border: 1px solid var(--w10);
+        border-radius: 10px;
+        padding: 10px 12px;
+        color: var(--heading);
+        font-family: "Inter", sans-serif;
+        font-size: 0.9rem;
+        transition: border-color 0.2s;
+      }
+      .gate-field input:focus,
+      .gate-field select:focus {
+        outline: none;
+        border-color: var(--brand);
+      }
+      .gate-field select {
+        background-color: #111;
+      }
+      .gate-field select option {
+        background: #111;
+        color: #fff;
+      }
+      .gate-submit {
+        margin-top: 10px;
+        width: 100%;
+        padding: 13px;
+        border-radius: 12px;
+        border: none;
+        background: var(--brand);
+        color: #fff;
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-weight: 700;
+        font-size: 0.9rem;
+        letter-spacing: 0.04em;
+        cursor: pointer;
+        transition:
+          opacity 0.2s,
+          transform 0.15s;
+      }
+      .gate-submit:hover {
+        opacity: 0.88;
+        transform: translateY(-1px);
+      }
+      .gate-submit:active {
+        transform: scale(0.97);
+      }
+      .gate-error {
+        color: var(--accent);
+        font-size: 0.78rem;
+        text-align: center;
+        margin-top: 10px;
+        display: none;
+      }
+
+      /* FOOTER */
+      .site-footer {
+        padding: 46px 24px 28px;
+        border-top: 1px solid var(--w08);
+        background: var(--bg-strong);
+        position: relative;
+        z-index: 6;
+      }
+      .footer-cols {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr;
+        gap: 36px;
+        max-width: 1200px;
+        margin: 0 auto 28px;
+      }
+      @media (max-width: 768px) {
+        .footer-cols {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      .footer-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+      .footer-brand span {
+        color: var(--brand);
+      }
+      .footer-desc {
+        color: var(--submuted);
+        font-size: 0.85rem;
+        line-height: 1.7;
+        max-width: 290px;
+      }
+      .footer-reviewer {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-top: 18px;
+      }
+      .footer-reviewer > img {
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--brand);
+        flex-shrink: 0;
+      }
+      .footer-reviewer-name {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-weight: 800;
+        font-size: 0.92rem;
+        color: var(--heading);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .footer-reviewer-name svg {
+        width: 15px;
+        height: 15px;
+        stroke: #00e5a0;
+        flex-shrink: 0;
+      }
+      .footer-reviewer-cred {
+        font-size: 0.76rem;
+        color: var(--submuted);
+        line-height: 1.4;
+        max-width: 260px;
+      }
+      /* Hospital logo assumes a light background, kept theme-independent by
+   design — same reasoning as hospitals.html's .hosp-top treatment. */
+      .footer-hosp-chip {
+        display: inline-flex;
+        align-items: center;
+        margin-top: 8px;
+        padding: 4px 9px;
+        background: #fff;
+        border-radius: 7px;
+        width: fit-content;
+      }
+      .footer-hosp-chip img {
+        width: auto;
+        height: 14px;
+        max-width: 110px;
+        object-fit: contain;
+        border: none;
+      }
+      .footer-heading {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-weight: 700;
+        font-size: 0.82rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--heading);
+        margin-bottom: 16px;
+      }
+      .footer-links {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .footer-links a {
+        color: var(--submuted);
+        text-decoration: none;
+        font-size: 0.85rem;
+        transition: color 0.2s;
+      }
+      .footer-links a:hover {
+        color: var(--heading);
+      }
+      .footer-links span {
+        color: var(--submuted);
+        font-size: 0.85rem;
+      }
+      .footer-bottom {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding-top: 16px;
+        border-top: 1px solid var(--w08);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .footer-bottom span {
+        color: var(--submuted);
+        font-size: 0.72rem;
+        font-family: monospace;
+      }
+      .footer-bottom-brand {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .footer-powered {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 0.66rem !important;
+        font-family: "Inter", sans-serif !important;
+      }
+      .footer-powered img {
+        width: 13px;
+        height: 13px;
+        object-fit: contain;
+        flex-shrink: 0;
+      }
+      .footer-soc {
+        display: flex;
+        gap: 12px;
+      }
+      .footer-soc a {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: var(--w05);
+        border: 1px solid var(--w08);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--submuted);
+        transition: all 0.2s;
+      }
+      .footer-soc a svg {
+        width: 15px;
+        height: 15px;
+      }
+      .footer-soc a:hover {
+        color: #fff;
+        background: var(--brand);
+        border-color: var(--brand);
+        transform: translateY(-2px);
+      }
+      .footer-soc a:active {
+        transform: scale(0.9);
+      }
+      .footer-bottom-links {
+        display: flex;
+        gap: 22px;
+      }
+      .footer-bottom-links a {
+        color: var(--submuted);
+        text-decoration: none;
+        font-size: 0.72rem;
+        font-family: monospace;
+      }
+      .footer-bottom-links a:hover {
+        color: var(--heading);
+      }
+      @media (max-width: 540px) {
+        .gate-row {
+          grid-template-columns: 1fr;
+        }
+        .gate-box {
+          padding: 28px 22px;
+        }
+        .footer-cols {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page-loader" id="page-loader">
+      <div class="loader-logo">
+        <img src="physiosync-icon.png" alt="" class="loader-logo-base" />
+        <div class="loader-logo-fill">
+          <img src="physiosync-icon.png" alt="" />
+        </div>
+      </div>
+      <span class="loader-brand">PhysioSync</span>
+      <span class="loader-sub" data-ur="لوڈ ہو رہا ہے…">Loading…</span>
+    </div>
+    <div class="edge-glow et"></div>
+    <div class="edge-glow eb"></div>
+    <div class="edge-glow el"></div>
+    <div class="edge-glow er"></div>
+
+    <div class="gate-overlay" id="gate-overlay">
+      <div class="gate-box">
+        <div class="gate-logo">
+          <img
+            src="physiosync-icon.png"
+            alt=""
+            class="brand-icon"
+            style="height: 56px"
+          />
+          <img
+            src="physiosync-text-dark.png"
+            alt="PhysioSync"
+            class="brand-text brand-text-dark"
+            style="height: 28px"
+          />
+          <img
+            src="physiosync-text-light.png"
+            alt="PhysioSync"
+            class="brand-text brand-text-light"
+            style="height: 28px"
+          />
+        </div>
+        <div
+          class="gate-lang-row"
+          style="
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 14px;
+          "
+        >
+          <button
+            type="button"
+            class="gate-lang-btn"
+            id="gate-lang-en"
+            onclick="setGateLang('en')"
+            style="
+              padding: 6px 16px;
+              border-radius: 100px;
+              border: 1px solid var(--w10);
+              background: var(--w06);
+              color: var(--heading);
+              font-weight: 700;
+              font-size: 0.78rem;
+              cursor: pointer;
+            "
+          >
+            English
+          </button>
+          <button
+            type="button"
+            class="gate-lang-btn"
+            id="gate-lang-ur"
+            onclick="setGateLang('ur')"
+            style="
+              padding: 6px 16px;
+              border-radius: 100px;
+              border: 1px solid var(--w10);
+              background: var(--w06);
+              color: var(--heading);
+              font-weight: 700;
+              font-size: 0.78rem;
+              cursor: pointer;
+            "
+          >
+            اردو
+          </button>
+        </div>
+        <div class="gate-title" data-ur="<bdi>PhysioSync</bdi> میں خوش آمدید">
+          Welcome to PhysioSync
+        </div>
+        <p
+          class="gate-sub"
+          data-ur="آپ کا منصوبہ ذاتی بنانے کے لیے چند تفصیلات درکار ہیں۔"
+        >
+          A few quick details so we can personalize your plan.
+        </p>
+        <form id="gate-form">
+          <div class="gate-row">
+            <div class="gate-field">
+              <label data-ur="نام">Name</label
+              ><input
+                id="gate-name"
+                type="text"
+                placeholder="Your name"
+                data-ur-ph="آپ کا نام"
+              />
+            </div>
+            <div class="gate-field">
+              <label data-ur="جنس">Gender</label>
+              <select
+                id="gate-gender"
+                data-ur='<option value="">منتخب کریں</option><option value="Male">مرد</option><option value="Female">عورت</option><option value="Other">دیگر</option>'
+              >
+                <option value="">Select</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="gate-row" style="grid-template-columns: 1fr">
+            <div class="gate-field">
+              <label data-ur="ای میل">Email</label
+              ><input
+                id="gate-email"
+                type="email"
+                placeholder="you@example.com"
+              />
+            </div>
+          </div>
+          <div class="gate-row">
+            <div class="gate-field">
+              <label data-ur="عمر">Age</label
+              ><input
+                id="gate-age"
+                type="number"
+                min="17"
+                max="50"
+                placeholder="17-50"
+                data-ur-ph="عمر"
+                oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+              />
+            </div>
+            <div class="gate-field">
+              <label data-ur="وزن (کلوگرام)">Weight (kg)</label
+              ><input
+                id="gate-weight"
+                type="number"
+                placeholder="Weight"
+                data-ur-ph="وزن"
+              />
+            </div>
+          </div>
+          <div class="gate-row" style="grid-template-columns: 1fr">
+            <div class="gate-field">
+              <label data-ur="قد (سینٹی میٹر)">Height (cm)</label
+              ><input
+                id="gate-height"
+                type="number"
+                placeholder="Height"
+                data-ur-ph="قد"
+              />
+            </div>
+          </div>
+          <div class="gate-row" style="grid-template-columns: 1fr">
+            <div
+              class="gate-field"
+              style="display: flex; align-items: center; gap: 12px"
+            >
+              <div
+                id="gate-avatar"
+                style="
+                  width: 48px;
+                  height: 48px;
+                  border-radius: 50%;
+                  background: var(--w06);
+                  border: 1px solid var(--w10);
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  flex-shrink: 0;
+                  overflow: hidden;
+                "
+              >
+                <img
+                  id="gate-avatar-img"
+                  alt=""
+                  style="
+                    display: none;
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                  "
+                />
+                <svg
+                  id="gate-avatar-default"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  style="width: 20px; height: 20px; color: var(--muted)"
+                >
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21v-1a8 8 0 0116 0v1" />
+                </svg>
+              </div>
+              <div>
+                <button
+                  type="button"
+                  class="gate-lang-btn"
+                  onclick="document.getElementById('gate-photo').click()"
+                  style="
+                    padding: 6px 14px;
+                    border-radius: 100px;
+                    border: 1px solid var(--w10);
+                    background: var(--w06);
+                    color: var(--heading);
+                    font-weight: 700;
+                    font-size: 0.72rem;
+                    cursor: pointer;
+                  "
+                  data-ur="تصویر شامل کریں (اختیاری)"
+                >
+                  Add Photo (optional)
+                </button>
+                <input
+                  type="file"
+                  id="gate-photo"
+                  accept="image/*"
+                  style="display: none"
+                  onchange="handleGatePhotoUpload(event)"
+                />
+              </div>
+            </div>
+          </div>
+          <button class="gate-submit" type="submit" data-ur="شروع کریں">
+            Get Started
+          </button>
+          <div
+            class="gate-error"
+            id="gate-error"
+            data-ur="براہ کرم تمام خانے پُر کریں۔"
+          >
+            Please fill in all fields.
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const overlay = document.getElementById("gate-overlay");
+        const form = document.getElementById("gate-form");
+        const error = document.getElementById("gate-error");
+        const account = JSON.parse(localStorage.getItem("pah_acc") || "null");
+        if (account) {
+          overlay.classList.add("hidden");
+          // This script runs while parsing the gate overlay, which sits before the
+          // navbar in the document — the nav's acct-dd-trigger doesn't exist yet,
+          // so renderAcctDropdown would silently no-op. Deferred until the full
+          // document (nav included) has been parsed.
+          document.addEventListener("DOMContentLoaded", () =>
+            renderAcctDropdown(account),
+          );
+        }
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          const name = document.getElementById("gate-name").value.trim();
+          const email = document.getElementById("gate-email").value.trim();
+          const gender = document.getElementById("gate-gender").value;
+          const age = document.getElementById("gate-age").value;
+          const weight = document.getElementById("gate-weight").value;
+          const height = document.getElementById("gate-height").value;
+          if (!name || !email || !gender || !age || !weight || !height) {
+            error.style.display = "block";
+            return false;
+          }
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            error.textContent = "Please enter a valid email address.";
+            error.style.display = "block";
+            return false;
+          }
+          if (Number(age) < 17 || Number(age) > 50) {
+            error.textContent = "Age must be between 17 and 50.";
+            error.style.display = "block";
+            return false;
+          }
+          error.style.display = "none";
+          const __d = new Date();
+          const joined =
+            String(__d.getDate()).padStart(2, "0") +
+            "/" +
+            String(__d.getMonth() + 1).padStart(2, "0") +
+            "/" +
+            __d.getFullYear();
+          const acc = { name, email, gender, age, weight, height, joined };
+          if (gatePhotoData) acc.photo = gatePhotoData;
+          localStorage.setItem("pah_acc", JSON.stringify(acc));
+          overlay.classList.add("hidden");
+          return false;
+        });
+      })();
+      let gatePhotoData = null;
+      function handleGatePhotoUpload(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (!file.type.startsWith("image/")) {
+          alert("Please choose an image file.");
+          return;
+        }
+        if (file.size > 2 * 1024 * 1024) {
+          alert("Image must be under 2MB.");
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          gatePhotoData = reader.result;
+          document.getElementById("gate-avatar-img").src = gatePhotoData;
+          document.getElementById("gate-avatar-img").style.display = "block";
+          document.getElementById("gate-avatar-default").style.display = "none";
+        };
+        reader.readAsDataURL(file);
+      }
+      function syncThemeIcon() {
+        const light =
+          document.documentElement.getAttribute("data-theme") === "light";
+        const sun = document.getElementById("theme-ic-sun"),
+          moon = document.getElementById("theme-ic-moon");
+        if (sun && moon) {
+          sun.style.display = light ? "block" : "none";
+          moon.style.display = light ? "none" : "block";
+        }
+      }
+      function toggleTheme() {
+        const isLight =
+          document.documentElement.getAttribute("data-theme") === "light";
+        if (isLight) {
+          document.documentElement.removeAttribute("data-theme");
+          localStorage.setItem("pah-theme", "dark");
+        } else {
+          document.documentElement.setAttribute("data-theme", "light");
+          localStorage.setItem("pah-theme", "light");
+        }
+        syncThemeIcon();
+        if (typeof applyModelBackground === "function") applyModelBackground();
+      }
+      syncThemeIcon();
+      function syncGateLangBtns() {
+        const en = document.getElementById("gate-lang-en"),
+          ur = document.getElementById("gate-lang-ur");
+        if (!en || !ur) return;
+        en.style.background =
+          currentLang === "en" ? "var(--brand)" : "var(--w06)";
+        en.style.color = currentLang === "en" ? "#fff" : "var(--heading)";
+        ur.style.background =
+          currentLang === "ur" ? "var(--brand)" : "var(--w06)";
+        ur.style.color = currentLang === "ur" ? "#fff" : "var(--heading)";
+      }
+      function setGateLang(lang) {
+        if (currentLang !== lang) toggleLang();
+        syncGateLangBtns();
+      }
+      syncGateLangBtns();
+    </script>
+
+    <nav class="navbar">
+      <a href="index.html" class="nav-logo">
+        <img
+          src="physiosync-icon.png"
+          alt=""
+          class="brand-icon"
+          style="height: 44px"
+        />
+        <img
+          src="physiosync-text-dark.png"
+          alt="PhysioSync"
+          class="brand-text brand-text-dark"
+          style="height: 22px"
+        />
+        <img
+          src="physiosync-text-light.png"
+          alt="PhysioSync"
+          class="brand-text brand-text-light"
+          style="height: 22px"
+        />
+      </a>
+      <div class="nav-actions">
+        <a href="exercises.html" class="nav-cta" data-ur="ورزشیں">Exercises</a>
+        <div class="acct-dd" id="acct-dd">
+          <button
+            class="theme-tgl acct-dd-trigger"
+            id="acct-dd-trigger"
+            aria-label="Your account"
+            title="Your account"
+            onclick="toggleAcctDropdown(event)"
+          >
+            <img class="acct-dd-avatar-img" alt="" style="display: none" />
+            <span class="acct-dd-avatar-letter"></span>
+            <svg
+              class="acct-dd-default-ic"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              style="width: 15px; height: 15px"
+            >
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21v-1a8 8 0 0116 0v1" />
+            </svg>
+          </button>
+          <div class="acct-dd-panel" id="acct-dd-panel">
+            <div class="acct-dd-head">
+              <div class="acct-dd-avatar-lg">
+                <img class="acct-dd-avatar-img" alt="" style="display: none" />
+                <span class="acct-dd-avatar-letter"></span>
+                <svg
+                  class="acct-dd-default-ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  style="width: 20px; height: 20px"
+                >
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21v-1a8 8 0 0116 0v1" />
+                </svg>
+              </div>
+              <div style="min-width: 0">
+                <div class="acct-dd-name" id="acct-dd-name">—</div>
+                <div class="acct-dd-email" id="acct-dd-email">—</div>
+              </div>
+            </div>
+            <div class="acct-dd-lks">
+              <a href="account.html"
+                ><svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <rect x="3" y="3" width="7" height="7" />
+                  <rect x="14" y="3" width="7" height="7" />
+                  <rect x="14" y="14" width="7" height="7" />
+                  <rect x="3" y="14" width="7" height="7" /></svg
+                ><span data-ur="ڈیش بورڈ دیکھیں">View Dashboard</span></a
+              >
+              <a href="exercises.html#hero"
+                ><svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 6v6l4 2" /></svg
+                ><span data-ur="ورزش شروع کریں">Start Exercise</span></a
+              >
+              <button class="acct-dd-logout" onclick="logoutUser()">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"
+                  /></svg
+                ><span data-ur="لاگ آؤٹ">Logout</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <button
+          class="theme-tgl"
+          id="lang-tgl"
+          onclick="toggleLang()"
+          aria-label="Switch language"
+          title="Switch language (English / Urdu)"
+        >
+          <span
+            id="lang-tgl-txt"
+            style="
+              font-size: 0.62rem;
+              font-weight: 800;
+              font-family: &quot;Plus Jakarta Sans&quot;, sans-serif;
+              letter-spacing: 0.02em;
+            "
+            >EN</span
+          >
+        </button>
+        <button
+          class="theme-tgl"
+          id="theme-tgl"
+          onclick="toggleTheme()"
+          aria-label="Toggle light/dark theme"
+          title="Toggle theme"
+        >
+          <svg
+            id="theme-ic-sun"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            style="width: 15px; height: 15px"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path
+              d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+            />
+          </svg>
+          <svg
+            id="theme-ic-moon"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            stroke="none"
+            style="width: 15px; height: 15px; display: none"
+          >
+            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+          </svg>
+        </button>
+        <button
+          class="nav-ham"
+          id="nav-ham"
+          onclick="
+            document.getElementById('nav-mob-menu').classList.toggle('open')
+          "
+          aria-label="Open menu"
+        >
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </nav>
+    <div class="nav-mob-menu" id="nav-mob-menu">
+      <a
+        href="#joint-focus"
+        data-ur="حالات"
+        onclick="
+          document.getElementById('nav-mob-menu').classList.remove('open')
+        "
+        >Conditions</a
+      >
+      <a
+        href="exercises.html#hero"
+        data-ur="ورزشیں"
+        onclick="
+          document.getElementById('nav-mob-menu').classList.remove('open')
+        "
+        >Exercises</a
+      >
+      <a
+        href="about.html"
+        data-ur="ہمارے بارے میں"
+        onclick="
+          document.getElementById('nav-mob-menu').classList.remove('open')
+        "
+        >About</a
+      >
+    </div>
+
+    <section id="joint-focus">
+      <div class="jf-sticky" id="jf-sticky">
+        <iframe
+          id="sketchfab-frame"
+          title="Human Bones and Muscles"
+          src="https://sketchfab.com/models/85636205977d44878fc729fde5b77cd3/embed?autostart=1&ui_infos=0&ui_inspector=0&ui_watermark=0&ui_annotations=0&transparent=1"
+          allow="autoplay; fullscreen; xr-spatial-tracking"
+          xr-spatial-tracking
+          execution-while-out-of-viewport
+          execution-while-not-rendered
+          web-share
+        >
+        </iframe>
+        <div class="jf-overlay-grad"></div>
+        <div class="jf-loading" id="jf-loading">
+          <div class="loader-logo">
+            <img src="physiosync-icon.png" alt="" class="loader-logo-base" />
+            <div class="loader-logo-fill">
+              <img src="physiosync-icon.png" alt="" />
+            </div>
+          </div>
+          <span class="loader-brand">PhysioSync</span>
+          <span class="loader-sub" data-ur="3D ماڈل لوڈ ہو رہا ہے…"
+            >Loading 3D Model…</span
+          >
+        </div>
+
+        <svg class="jf-line" id="jf-line">
+          <line id="jf-line-el" x1="0" y1="0" x2="0" y2="0" />
+        </svg>
+        <div class="jf-dot" id="jf-dot"></div>
+        <div id="jf-debug-catch"></div>
+
+        <div class="jf-overlay" id="jf-overlay">
+          <div class="jf-tag" id="ov-tag">01 · Neck</div>
+          <h1 class="jf-title" id="ov-title">Cervical Spine</h1>
+          <div class="jf-conditions" id="ov-pills"></div>
+          <p class="jf-desc" id="ov-desc"></p>
+          <a class="jf-ex-link" id="ov-ex-link" href="exercises.html#hero">
+            <span class="jf-ex-lbl" data-ur="متعلقہ ورزش"
+              >Related Exercise</span
+            >
+            <span id="ov-ex-name">—</span>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="jf-panels">
+        <!-- region: fraction of model height (0=feet,1=head), computed from the model's real bounding box -->
+        <div
+          class="jf-panel"
+          data-joint="cervical"
+          data-cam="0.009,0.407,0.486|0.007,-0.021,0.479"
+          data-ring-x="50"
+          data-ring-y="20"
+          data-tag="01 · Neck"
+          data-title="Cervical Spine"
+          data-pills="Cervical Spondylosis,Whiplash,Forward Head Posture"
+          data-ex="Neck Tilt Stretch"
+          data-ex-det="neck_tilt"
+          data-desc="Neck pain and stiffness are often driven by prolonged screen time and poor posture, leading to muscle tightness, reduced range of motion, and nerve irritation at C5–C6."
+          data-tag-ur="01 · گردن"
+          data-title-ur="گردن کی ریڑھ کی ہڈی"
+          data-pills-ur="گردن کا سپونڈیلوسس,وہپلیش,آگے جھکی گردن کی کرنسی"
+          data-ex-ur="گردن کا جھکاؤ"
+          data-desc-ur="گردن کا درد اور اکڑن اکثر طویل اسکرین ٹائم اور خراب کرنسی کی وجہ سے ہوتی ہے، جو پٹھوں کی سختی، حرکت میں کمی، اور C5-C6 پر اعصابی جلن کا باعث بنتی ہے۔"
+        ></div>
+
+        <div
+          class="jf-panel"
+          data-joint="thoracic"
+          data-cam="0.017,0.558,0.264|-0.088,-0.005,0.282"
+          data-ring-x="50"
+          data-ring-y="38"
+          data-tag="02 · Mid Back"
+          data-title="Thoracic Spine"
+          data-pills="Postural Kyphosis,Rib Dysfunction,Mid-Back Stiffness"
+          data-ex="Lateral Arm Raise"
+          data-ex-det="lateral_raise"
+          data-desc="Limited thoracic mobility restricts shoulder and neck function alike. We address rounded-shoulder posture, rib joint restrictions, and breathing mechanics."
+          data-tag-ur="02 · درمیانی کمر"
+          data-title-ur="سینے کی ریڑھ کی ہڈی"
+          data-pills-ur="کرنسی کا کائفوسس,پسلیوں کی خرابی,درمیانی کمر کی اکڑن"
+          data-ex-ur="بازو سائیڈ سے اوپر اٹھانا"
+          data-desc-ur="محدود سینے کی حرکت کندھے اور گردن دونوں کے کام کو متاثر کرتی ہے۔ ہم جھکے ہوئے کندھوں کی کرنسی، پسلیوں کے جوڑ کی محدودیت، اور سانس کی میکانیات کو حل کرتے ہیں۔"
+        ></div>
+
+        <div
+          class="jf-panel"
+          data-joint="lumbar"
+          data-cam="0.041,0.924,0.302|-0.064,-0.005,0.201"
+          data-ring-x="50"
+          data-ring-y="52"
+          data-tag="03 · Lower Back"
+          data-title="Lumbar Spine"
+          data-pills="Disc Herniation,Sciatica,Lower Back Stiffness"
+          data-ex="Gentle Back Arch"
+          data-ex-det="mckenzie"
+          data-desc="Lumbar disc issues at L4–L5 can cause radiating leg pain, numbness, and stiffness. Decompression techniques combined with core stability relieve pressure and prevent recurrence."
+          data-tag-ur="03 · کمر کا نچلا حصہ"
+          data-title-ur="کمر کا نچلا حصہ"
+          data-pills-ur="ڈسک کا کھسکنا,سائیٹیکا,کمر کے نچلے حصے کی اکڑن"
+          data-ex-ur="ہلکا کمر کا کھنچاؤ"
+          data-desc-ur="L4-L5 پر کمر کی ڈسک کے مسائل ٹانگ میں پھیلنے والا درد، سُن پن، اور اکڑن پیدا کر سکتے ہیں۔ ڈی کمپریشن تکنیکیں کور استحکام کے ساتھ مل کر دباؤ کم کرتی ہیں اور دوبارہ ہونے سے روکتی ہیں۔"
+        ></div>
+
+        <div
+          class="jf-panel"
+          data-joint="shoulder"
+          data-cam="-0.577,0.185,0.401|-0.041,0.012,0.328"
+          data-ring-x="55"
+          data-ring-y="45"
+          data-tag="04 · Upper Limb"
+          data-title="Shoulder"
+          data-pills="Rotator Cuff Injury,Impingement Syndrome,Frozen Shoulder"
+          data-ex="Arms Overhead Raise"
+          data-ex-det="bilateral_raise"
+          data-desc="Rotator cuff strains and shoulder impingement limit overhead reach and disrupt sleep. We restore range of motion and rebuild strength through graded loading."
+          data-tag-ur="04 · اوپری اعضاء"
+          data-title-ur="کندھا"
+          data-pills-ur="روٹیٹر کف کی چوٹ,امپنجمنٹ سنڈروم,فروزن شولڈر"
+          data-ex-ur="دونوں بازو سامنے سے اوپر اٹھانا"
+          data-desc-ur="روٹیٹر کف کی کھچاؤ اور کندھے کا امپنجمنٹ اوپر پہنچنے کی صلاحیت کو محدود کرتے ہیں اور نیند میں خلل ڈالتے ہیں۔ ہم مرحلہ وار وزن کے ذریعے حرکت کی صلاحیت بحال کرتے ہیں اور طاقت دوبارہ بناتے ہیں۔"
+        ></div>
+
+        <div
+          class="jf-panel"
+          data-joint="elbow"
+          data-cam="-0.512,0.382,0.006|-0.133,-0.128,0.276"
+          data-ring-x="74"
+          data-ring-y="50"
+          data-tag="05 · Upper Limb"
+          data-title="Elbow"
+          data-pills="Tennis Elbow,Golfer's Elbow,Tendinopathy"
+          data-ex="Arms Overhead Raise"
+          data-ex-det="bilateral_raise"
+          data-desc="Repetitive strain at the elbow leads to tendon pain on the inner or outer forearm. Load management and progressive strengthening rebuild tendon resilience."
+          data-tag-ur="05 · اوپری اعضاء"
+          data-title-ur="کہنی"
+          data-pills-ur="ٹینس ایلبو,گالفرز ایلبو,ٹینڈینوپیتھی"
+          data-ex-ur="دونوں بازو سامنے سے اوپر اٹھانا"
+          data-desc-ur="کہنی پر بار بار دباؤ بازو کے اندرونی یا بیرونی حصے میں ٹینڈن کے درد کا باعث بنتا ہے۔ وزن کا انتظام اور بتدریج مضبوطی ٹینڈن کی لچک بحال کرتی ہے۔"
+        ></div>
+
+        <div
+          class="jf-panel"
+          data-joint="wrist"
+          data-cam="-0.778,0.102,-0.043|-0.154,-0.177,-0.119"
+          data-ring-x="78"
+          data-ring-y="68"
+          data-tag="06 · Hand"
+          data-title="Wrist &amp; Hand"
+          data-pills="Carpal Tunnel Syndrome,De Quervain's,Wrist Sprains"
+          data-ex="Wrist Side Bend"
+          data-ex-det="wrist_dev"
+          data-desc="Numbness, tingling, and wrist pain often stem from nerve compression or repetitive strain. Treatment focuses on nerve gliding, joint mobility, and ergonomic correction."
+          data-tag-ur="06 · ہاتھ"
+          data-title-ur="کلائی اور ہاتھ"
+          data-pills-ur="کارپل ٹنل سنڈروم,ڈی کیرون کی بیماری,کلائی کی موچ"
+          data-ex-ur="کلائی کا سائیڈ موڑ"
+          data-desc-ur="سُن پن، جھنجھناہٹ، اور کلائی کا درد اکثر اعصاب کے دبنے یا بار بار دباؤ سے ہوتا ہے۔ علاج اعصاب کی حرکت، جوڑ کی نقل و حرکت، اور درست کرنسی پر توجہ دیتا ہے۔"
+        ></div>
+
+        <div
+          class="jf-panel"
+          data-joint="hip"
+          data-cam="0.068,0.474,-0.098|-0.154,-0.177,-0.119"
+          data-ring-x="50"
+          data-ring-y="60"
+          data-tag="07 · Lower Limb"
+          data-title="Hip &amp; Pelvis"
+          data-pills="Hip Flexor Tightness,Gluteal Weakness,Pelvic Floor Dysfunction"
+          data-ex="Knee to Chest"
+          data-ex-det="knee_chest"
+          data-desc="Hip and pelvic issues affect gait, balance, and lower back loading — especially important for post-partum recovery and women's health physiotherapy."
+          data-tag-ur="07 · نچلے اعضاء"
+          data-title-ur="کولہا اور شرونی"
+          data-pills-ur="کولہے کے فلیکسر کی سختی,کولہے کے پٹھوں کی کمزوری,شرونی کے فرش کی خرابی"
+          data-ex-ur="گھٹنا سینے کی طرف"
+          data-desc-ur="کولہے اور شرونی کے مسائل چال، توازن، اور کمر کے نچلے حصے پر بوجھ کو متاثر کرتے ہیں — خاص طور پر زچگی کے بعد کی بحالی اور خواتین کی صحت کی فزیوتھراپی کے لیے اہم۔"
+        ></div>
+
+        <div
+          class="jf-panel"
+          data-joint="knee"
+          data-cam="0.229,-0.409,-0.644|0.115,0.017,-0.513"
+          data-ring-x="56"
+          data-ring-y="78"
+          data-tag="08 · Lower Limb"
+          data-title="Knee"
+          data-pills="Knee Osteoarthritis,Patellar Tracking,ACL Rehab"
+          data-ex="Mini Squats"
+          data-ex-det="mini_squat"
+          data-desc="From early-stage arthritis to post-surgical ACL recovery, knee rehab focuses on quadriceps strength, joint stability, and restoring confident movement."
+          data-tag-ur="08 · نچلے اعضاء"
+          data-title-ur="گھٹنا"
+          data-pills-ur="گھٹنے کا اوسٹیوآرتھرائٹس,پٹیلا کی حرکت,ACL کی بحالی"
+          data-ex-ur="ہلکی اسکواٹ"
+          data-desc-ur="ابتدائی مرحلے کے گٹھیا سے لے کر سرجری کے بعد ACL کی بحالی تک، گھٹنے کی بحالی کواڈریسپس کی طاقت، جوڑ کے استحکام، اور پراعتماد حرکت بحال کرنے پر مرکوز ہے۔"
+        ></div>
+
+        <div
+          class="jf-panel"
+          data-joint="ankle"
+          data-cam="-0.331,-0.316,-0.793|0.19,0.125,-0.801"
+          data-ring-x="56"
+          data-ring-y="92"
+          data-tag="09 · Lower Limb"
+          data-title="Ankle &amp; Foot"
+          data-pills="Ankle Sprains,Plantar Fasciitis,Achilles Tendinopathy"
+          data-ex="Calf Raises"
+          data-ex-det="calf_raise"
+          data-desc="Ankle instability and heel pain affect every step. We rebuild strength, balance, and proprioception to prevent re-injury and get you back on your feet."
+          data-tag-ur="09 · نچلے اعضاء"
+          data-title-ur="ٹخنہ اور پیر"
+          data-pills-ur="ٹخنے کی موچ,پلانٹر فیشیائٹس,ایکلیز ٹینڈینوپیتھی"
+          data-ex-ur="ایڑی اٹھانا"
+          data-desc-ur="ٹخنے کا عدم استحکام اور ایڑی کا درد ہر قدم کو متاثر کرتے ہیں۔ ہم دوبارہ چوٹ سے بچنے اور آپ کو دوبارہ اپنے پیروں پر کھڑا کرنے کے لیے طاقت، توازن، اور جسمانی آگاہی دوبارہ بناتے ہیں۔"
+        ></div>
+      </div>
+    </section>
+
+    <script>
+      gsap.registerPlugin(ScrollTrigger);
+
+      const dot = document.getElementById("jf-dot");
+      const lineSvg = document.getElementById("jf-line");
+      const lineEl = document.getElementById("jf-line-el");
+      const overlay = document.getElementById("jf-overlay");
+      const sticky = document.getElementById("jf-sticky");
+      const ovTag = document.getElementById("ov-tag");
+      const ovTitle = document.getElementById("ov-title");
+      const ovPills = document.getElementById("ov-pills");
+      const ovDesc = document.getElementById("ov-desc");
+      const ovExLink = document.getElementById("ov-ex-link");
+      const ovExName = document.getElementById("ov-ex-name");
+      const loadingEl = document.getElementById("jf-loading");
+
+      let sketchfabApi = null;
+
+      // Init Sketchfab Viewer API
+      const iframe = document.getElementById("sketchfab-frame");
+      const client = new Sketchfab(iframe);
+      client.init("85636205977d44878fc729fde5b77cd3", {
+        autostart: 1,
+        ui_infos: 0,
+        ui_inspector: 0,
+        ui_watermark: 0,
+        ui_annotations: 0,
+        transparent: 1,
+        success: function (api) {
+          sketchfabApi = api;
+          api.start();
+          api.addEventListener("viewerready", function () {
+            loadingEl.classList.add("hide");
+            applyModelBackground();
+            focusJoint(panels[0], true);
+          });
+        },
+        error: function () {
+          loadingEl.textContent = "Unable to load 3D model";
+        },
+      });
+
+      function applyModelBackground() {
+        if (!sketchfabApi) return;
+        const isLight =
+          document.documentElement.getAttribute("data-theme") === "light";
+        sketchfabApi.setBackground(
+          { color: isLight ? [1, 1, 1] : [0, 0, 0] },
+          function () {},
+        );
+      }
+
+      function setCamera(camStr, instant) {
+        if (!sketchfabApi) return;
+        const [posStr, targetStr] = camStr.split("|");
+        const position = posStr.split(",").map(Number);
+        const target = targetStr.split(",").map(Number);
+        sketchfabApi.setCameraLookAt(
+          position,
+          target,
+          instant ? 0 : 1.2,
+          function () {},
+        );
+      }
+
+      let lastFocusedPanel = null;
+      function focusJoint(panel, instant) {
+        lastFocusedPanel = panel;
+        setCamera(panel.dataset.cam, instant);
+
+        const w = sticky.offsetWidth,
+          h = sticky.offsetHeight;
+        const x = parseFloat(panel.dataset.ringX);
+        const y = parseFloat(panel.dataset.ringY);
+
+        const dotX = (x / 100) * w,
+          dotY = (y / 100) * h;
+        dot.style.left = dotX + "px";
+        dot.style.top = dotY + "px";
+        dot.classList.add("active");
+
+        const ovRect = overlay.getBoundingClientRect();
+        const stickyRect = sticky.getBoundingClientRect();
+        const targetX = ovRect.left - stickyRect.left;
+        const targetY = ovRect.top - stickyRect.top + 24;
+
+        lineEl.setAttribute("x1", dotX);
+        lineEl.setAttribute("y1", dotY);
+        lineEl.setAttribute("x2", targetX);
+        lineEl.setAttribute("y2", targetY);
+        lineSvg.classList.add("active");
+
+        const ur = currentLang === "ur";
+        ovTag.textContent = ur ? panel.dataset.tagUr : panel.dataset.tag;
+        ovTitle.innerHTML = ur ? panel.dataset.titleUr : panel.dataset.title;
+        ovDesc.textContent = ur ? panel.dataset.descUr : panel.dataset.desc;
+        ovPills.innerHTML = (ur ? panel.dataset.pillsUr : panel.dataset.pills)
+          .split(",")
+          .map((p) => `<span class="jf-cond-pill">${p}</span>`)
+          .join("");
+        ovExName.textContent = ur ? panel.dataset.exUr : panel.dataset.ex;
+        ovExLink.href =
+          "exercises.html?ex=" +
+          encodeURIComponent(panel.dataset.exDet) +
+          "#hero";
+
+        gsap.fromTo(
+          "#jf-overlay",
+          { opacity: 0, y: 16 },
+          { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" },
+        );
+      }
+
+      const panels = document.querySelectorAll(".jf-panel");
+
+      panels.forEach((panel) => {
+        ScrollTrigger.create({
+          trigger: panel,
+          start: "top center",
+          end: "bottom center",
+          onEnter: () => focusJoint(panel),
+          onEnterBack: () => focusJoint(panel),
+        });
+      });
+
+      window.addEventListener("resize", () => {
+        if (dot.classList.contains("active")) ScrollTrigger.refresh();
+      });
+
+      initScrollReveal(".footer-cols>div,.footer-bottom", { stagger: 70 });
+
+      // Magnetic CTAs — shared implementation in reveal.js (previously duplicated).
+      initMagnetic(".nav-cta,.gate-submit");
+      initPageLoader();
+
+      function onLangChange() {
+        if (typeof syncGateLangBtns === "function") syncGateLangBtns();
+        if (lastFocusedPanel) focusJoint(lastFocusedPanel, true);
+      }
+    </script>
+
+    <footer class="site-footer">
+      <div class="footer-cols">
+        <div>
+          <div class="footer-brand">
+            <img
+              src="physiosync-icon.png"
+              alt=""
+              class="brand-icon"
+              style="height: 44px"
+            />
+            <img
+              src="physiosync-text-dark.png"
+              alt="PhysioSync"
+              class="brand-text brand-text-dark"
+              style="height: 22px"
+            />
+            <img
+              src="physiosync-text-light.png"
+              alt="PhysioSync"
+              class="brand-text brand-text-light"
+              style="height: 22px"
+            />
+          </div>
+          <p
+            class="footer-desc"
+            data-ur="PhysioSync کلینیکل معیار کی فزیوتھراپی فراہم کرتا ہے جو آپ کی کرنسی درست کرتی ہے اور آپ کی بحالی میں رہنمائی کرتی ہے — کہیں بھی، کبھی بھی، درستگی پر کوئی سمجھوتہ نہیں۔"
+          >
+            PhysioSync delivers clinical-grade physiotherapy that corrects your
+            posture and guides your rehabilitation — anywhere, anytime, zero
+            compromise on accuracy.
+          </p>
+          <div class="footer-reviewer">
+            <img src="amarah.jpg" alt="Amarah Azam, Physiotherapist" />
+            <div>
+              <div class="footer-reviewer-name">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5">
+                  <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
+                  <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
+                <span data-ur="عمارہ اعظم">Amarah Azam</span>
+              </div>
+              <div
+                class="footer-reviewer-cred"
+                data-ur="فزیوتھراپسٹ — تمام ورزشیں ان کی طرف سے منظور شدہ"
+              >
+                Physiotherapist — all exercises approved by him
+              </div>
+              <span class="footer-hosp-chip"
+                ><img src="hospitallogos/liaquat_national.png" alt="PNS Shifa"
+              /></span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="footer-heading" data-ur="پلیٹ فارم">Platform</div>
+          <div class="footer-links">
+            <a href="exercises.html#hero" data-ur="ورزشیں">Exercises</a>
+            <a href="account.html" data-ur="اکاؤنٹ">Account</a>
+            <a href="#joint-focus" data-ur="حالات">Conditions</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-heading" data-ur="کمپنی">Company</div>
+          <div class="footer-links">
+            <a href="about.html" data-ur="ہمارے بارے میں">About</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-heading" data-ur="رابطہ">Contact</div>
+          <div class="footer-links">
+            <span>physiosync@gmail.com</span>
+            <span>0316 2404444</span>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-bottom-brand">
+          <span data-ur="&copy; 2026 PhysioSync۔ جملہ حقوق محفوظ ہیں۔"
+            >&copy; 2026 PhysioSync. All rights reserved.</span
+          >
+          <span class="footer-powered"
+            ><img src="physiosync-icon.png" alt="" /><span
+              data-ur="PhysioSync کی طاقت سے"
+              >Powered by PhysioSync</span
+            ></span
+          >
+        </div>
+        <div class="footer-soc">
+          <a
+            href="https://facebook.com/physiosync"
+            target="_blank"
+            rel="noopener"
+            aria-label="Facebook"
+            ><svg viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M22 12a10 10 0 10-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.5-3.89 3.78-3.89 1.1 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0022 12z"
+              /></svg
+          ></a>
+          <a
+            href="https://instagram.com/physiosync"
+            target="_blank"
+            rel="noopener"
+            aria-label="Instagram"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="5" />
+              <circle cx="12" cy="12" r="4" />
+              <circle
+                cx="17.5"
+                cy="6.5"
+                r="1"
+                fill="currentColor"
+                stroke="none"
+              /></svg
+          ></a>
+          <a
+            href="https://twitter.com/physiosync"
+            target="_blank"
+            rel="noopener"
+            aria-label="X (Twitter)"
+            ><svg viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M18.9 2H22l-7.5 8.57L23 22h-6.9l-5.4-6.9L4.6 22H1.5l8.02-9.17L1 2h7.06l4.87 6.3L18.9 2zm-1.2 18h1.7L7.4 4h-1.8l12.1 16z"
+              /></svg
+          ></a>
+          <a
+            href="https://linkedin.com/company/physiosync"
+            target="_blank"
+            rel="noopener"
+            aria-label="LinkedIn"
+            ><svg viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.03-1.85-3.03-1.85 0-2.14 1.45-2.14 2.94v5.66H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.59 0 4.25 2.37 4.25 5.44v6.3zM5.34 7.43a2.06 2.06 0 110-4.12 2.06 2.06 0 010 4.12zM7.12 20.45H3.56V9h3.56v11.45z"
+              /></svg
+          ></a>
+        </div>
+        <div class="footer-bottom-links">
+          <a href="#" data-ur="پرائیویسی">Privacy</a>
+          <a href="#" data-ur="شرائط">Terms</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

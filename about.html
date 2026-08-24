@@ -1,0 +1,1331 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>About PhysioSync</title>
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#e11d48" />
+    <link rel="apple-touch-icon" href="physiosync-icon.png" />
+    <script>
+      (function () {
+        var t = localStorage.getItem("pah-theme");
+        if (!t)
+          t = matchMedia("(prefers-color-scheme:light)").matches
+            ? "light"
+            : "dark";
+        if (t === "light")
+          document.documentElement.setAttribute("data-theme", "light");
+      })();
+    </script>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="reveal.js?v=3"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400..700&family=Noto+Sans+Arabic:wght@100..900&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/motion@12.42.2/dist/motion.js"></script>
+    <style>
+      /* :root tokens, reset, #navbar/.nl/.theme-tgl/.ham/.mob-menu, .edge-glow,
+   blobFloat/gradShift keyframes, .reveal base, and .footer/.f-* now live in
+   styles.css. This block keeps only about.html-specific layout/components. */
+      img {
+        max-width: 100%;
+        display: block;
+      }
+      a {
+        text-decoration: none;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+        font-family: inherit;
+      }
+      body.lang-ur .ab-h,
+      body.lang-ur .ab-sub,
+      body.lang-ur .sec-h,
+      body.lang-ur .sec-p,
+      body.lang-ur .f-desc,
+      body.lang-ur .mission-card p,
+      body.lang-ur .value-card p,
+      body.lang-ur .ab-cta-box p {
+        font-family:
+          "Noto Nastaliq Urdu", "Noto Sans Arabic", sans-serif !important;
+        line-height: 2.3;
+      }
+
+      /* NAVBAR (about.html keeps its own 860px collapse breakpoint, narrower than
+   the other pages' 768px — pre-existing behavior, unchanged here) */
+      @media (max-width: 860px) {
+        .nav-links {
+          display: none;
+        }
+        .nav-home {
+          display: none;
+        }
+        .ham {
+          display: flex;
+        }
+        #navbar {
+          padding: 0 18px;
+        }
+      }
+
+      /* HERO */
+      .ab-hero {
+        padding: 130px 24px 70px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .ab-hero-inner {
+        max-width: 760px;
+        margin: 0 auto;
+        position: relative;
+        z-index: 1;
+      }
+      .blob-parallax {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .hero-blob {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(70px);
+        pointer-events: none;
+        z-index: 0;
+        animation: blobFloat 16s ease-in-out infinite;
+      }
+      .hero-blob.b1 {
+        width: 420px;
+        height: 420px;
+        top: -180px;
+        left: -120px;
+        background: radial-gradient(
+          circle,
+          rgba(225, 29, 72, 0.28),
+          transparent 70%
+        );
+      }
+      .hero-blob.b2 {
+        width: 380px;
+        height: 380px;
+        top: -120px;
+        right: -140px;
+        background: radial-gradient(
+          circle,
+          rgba(139, 92, 246, 0.22),
+          transparent 70%
+        );
+        animation-delay: -6s;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .hero-blob {
+          animation: none;
+        }
+      }
+      :root[data-theme="light"] .hero-blob,
+      :root[data-theme="light"] .sec-blob {
+        opacity: 0.4;
+      }
+      .ab-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-weight: 700;
+        font-size: 0.68rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--brand);
+        border: 1px solid rgba(225, 29, 72, 0.3);
+        padding: 5px 16px;
+        border-radius: 100px;
+        background: rgba(225, 29, 72, 0.07);
+        margin-bottom: 18px;
+      }
+      .ab-h {
+        font-size: clamp(2rem, 6vw, 3.6rem);
+        font-weight: 800;
+        line-height: 1.08;
+        margin-bottom: 16px;
+        letter-spacing: -0.03em;
+      }
+      .ab-h span {
+        background: linear-gradient(
+          100deg,
+          var(--brand),
+          var(--accent),
+          var(--purple),
+          var(--brand)
+        );
+        background-size: 300% 100%;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        animation: gradShift 7s ease-in-out infinite;
+        filter: drop-shadow(0 0 20px rgba(225, 29, 72, 0.4));
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ab-h span {
+          animation: none;
+        }
+      }
+      .ab-sub {
+        color: var(--muted);
+        font-size: 1rem;
+        line-height: 1.8;
+        max-width: 600px;
+        margin: 0 auto;
+      }
+
+      /* SECTIONS */
+      .section {
+        padding: 64px 24px;
+        position: relative;
+        overflow: hidden;
+      }
+      .sec-blob {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(80px);
+        pointer-events: none;
+        z-index: 0;
+        animation: blobFloat 18s ease-in-out infinite;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .sec-blob {
+          animation: none;
+        }
+      }
+      .sec-in {
+        max-width: 1100px;
+        margin: 0 auto;
+        position: relative;
+        z-index: 1;
+      }
+      .sec-tag {
+        display: inline-block;
+        font-weight: 700;
+        font-size: 0.67rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--brand);
+        margin-bottom: 10px;
+      }
+      .sec-h {
+        font-size: clamp(1.6rem, 4vw, 2.5rem);
+        font-weight: 800;
+        line-height: 1.15;
+        margin-bottom: 14px;
+        letter-spacing: -0.02em;
+      }
+      .sec-p {
+        color: var(--muted);
+        font-size: 0.95rem;
+        line-height: 1.85;
+        max-width: 680px;
+      }
+      .ab-h {
+        animation: heroFadeUp 0.8s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ab-h {
+          animation: none;
+        }
+      }
+
+      /* MISSION SPLIT */
+      .mission-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 44px;
+        align-items: start;
+        margin-top: 36px;
+      }
+      @media (max-width: 800px) {
+        .mission-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .mission-card {
+        background: var(--card1);
+        border: 1px solid var(--w07);
+        border-radius: var(--r-lg);
+        padding: 28px;
+        box-shadow: var(--shadow-md);
+        transition:
+          border-color 0.25s,
+          transform 0.25s;
+      }
+      .mission-card:hover {
+        border-color: rgba(225, 29, 72, 0.3);
+        transform: translateY(-3px);
+      }
+      .mission-ic {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: rgba(225, 29, 72, 0.1);
+        border: 1px solid rgba(225, 29, 72, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 16px;
+      }
+      .mission-ic svg {
+        width: 20px;
+        height: 20px;
+        stroke: var(--brand);
+      }
+      .mission-card h3 {
+        font-size: 1.05rem;
+        margin-bottom: 8px;
+      }
+      .mission-card p {
+        color: var(--muted);
+        font-size: 0.85rem;
+        line-height: 1.7;
+      }
+
+      /* VALUES GRID */
+      .values-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 16px;
+        margin-top: 36px;
+      }
+      .value-card {
+        background: var(--card2);
+        border: 1px solid var(--w07);
+        border-radius: var(--r-lg);
+        padding: 24px;
+        box-shadow: var(--shadow-md);
+        transition:
+          border-color 0.25s,
+          transform 0.25s;
+      }
+      .value-card:hover {
+        border-color: rgba(225, 29, 72, 0.3);
+        transform: translateY(-2px);
+      }
+      .value-ic {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: rgba(225, 29, 72, 0.1);
+        border: 1px solid rgba(225, 29, 72, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 14px;
+      }
+      .value-ic svg {
+        width: 17px;
+        height: 17px;
+        stroke: var(--brand);
+      }
+      .value-card h3 {
+        font-size: 0.95rem;
+        margin-bottom: 7px;
+      }
+      .value-card p {
+        color: var(--muted);
+        font-size: 0.8rem;
+        line-height: 1.65;
+      }
+
+      /* Clinical reviewer credential card */
+      .reviewer-card {
+        display: flex;
+        align-items: center;
+        gap: 32px;
+        margin-top: 24px;
+        background: var(--card2);
+        border: 1px solid var(--w07);
+        border-radius: var(--r-lg);
+        padding: 36px 40px;
+        box-shadow: var(--shadow-md);
+      }
+      .reviewer-card > img {
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid var(--brand);
+        flex-shrink: 0;
+      }
+      .reviewer-card-name {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-weight: 800;
+        font-size: 1.6rem;
+        color: var(--heading);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 6px;
+      }
+      .reviewer-card-name svg {
+        width: 24px;
+        height: 24px;
+        stroke: #00e5a0;
+        flex-shrink: 0;
+      }
+      .reviewer-card-role {
+        color: var(--brand);
+        font-weight: 700;
+        font-size: 1rem;
+        margin-bottom: 10px;
+      }
+      .reviewer-card-cred {
+        color: var(--muted);
+        font-size: 1rem;
+        line-height: 1.65;
+      }
+      /* Hospital logo assumes a light background, kept theme-independent by
+   design — same reasoning as hospitals.html's .hosp-top treatment. */
+      .reviewer-hosp-chip {
+        display: inline-flex;
+        align-items: center;
+        margin-top: 12px;
+        padding: 6px 12px;
+        background: #fff;
+        border-radius: 8px;
+        width: fit-content;
+      }
+      .reviewer-hosp-chip img {
+        width: auto;
+        height: 22px;
+        max-width: 170px;
+        object-fit: contain;
+        border: none;
+      }
+      @media (max-width: 540px) {
+        .reviewer-card {
+          flex-direction: column;
+          text-align: center;
+          padding: 26px 22px;
+          gap: 18px;
+        }
+        .reviewer-card-name {
+          justify-content: center;
+          font-size: 1.3rem;
+        }
+        .reviewer-card > img {
+          width: 110px;
+          height: 110px;
+        }
+        .reviewer-hosp-chip {
+          margin-left: auto;
+          margin-right: auto;
+        }
+        .reviewer-hosp-chip img {
+          height: 18px;
+          max-width: 140px;
+        }
+      }
+
+      /* STATS STRIP */
+      .stats-strip {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-top: 36px;
+      }
+      @media (max-width: 700px) {
+        .stats-strip {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      .stat-box {
+        background: var(--card2);
+        border: 1px solid var(--w07);
+        border-radius: 16px;
+        padding: 22px;
+        text-align: center;
+        transition:
+          border-color 0.25s,
+          transform 0.25s;
+      }
+      .stat-box:hover {
+        border-color: rgba(225, 29, 72, 0.3);
+        transform: translateY(-3px);
+      }
+      .stat-num {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-weight: 800;
+        font-size: 2rem;
+        background: linear-gradient(135deg, var(--brand), var(--accent));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 4px;
+      }
+      .stat-lbl {
+        font-size: 0.68rem;
+        color: var(--muted);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        font-weight: 600;
+      }
+
+      /* CTA */
+      .ab-cta {
+        text-align: center;
+        padding: 70px 24px;
+      }
+      .ab-cta-box {
+        max-width: 640px;
+        margin: 0 auto;
+        background: linear-gradient(
+          135deg,
+          rgba(225, 29, 72, 0.12),
+          rgba(139, 92, 246, 0.08)
+        );
+        border: 1px solid rgba(225, 29, 72, 0.25);
+        border-radius: var(--r-xl);
+        padding: 48px 32px;
+      }
+      .ab-cta h2 {
+        font-size: clamp(1.4rem, 3.5vw, 2rem);
+        margin-bottom: 12px;
+      }
+      .ab-cta p {
+        color: var(--muted);
+        font-size: 0.9rem;
+        margin-bottom: 26px;
+        line-height: 1.7;
+      }
+      .ab-cta-btn {
+        display: inline-block;
+        padding: 14px 34px;
+        border-radius: var(--r-pill);
+        background: linear-gradient(135deg, var(--brand), #be123c);
+        color: #fff;
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-weight: 700;
+        font-size: 0.9rem;
+        letter-spacing: 0.03em;
+        box-shadow: var(--shadow-glow-brand);
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+      .ab-cta-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 40px rgba(225, 29, 72, 0.55);
+      }
+      .ab-cta-btn:active {
+        transform: scale(0.96);
+      }
+
+      /* FOOTER */
+      .footer {
+        background: var(--bg-strong);
+        border-top: 1px solid var(--w06);
+        padding: 48px 24px 24px;
+        position: relative;
+        z-index: 1;
+      }
+      .footer-cols {
+        max-width: 1200px;
+        margin: 0 auto 30px;
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr;
+        gap: 32px;
+      }
+      @media (max-width: 768px) {
+        .footer-cols {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (max-width: 540px) {
+        .footer-cols {
+          grid-template-columns: 1fr;
+        }
+      }
+      .f-brand img.brand-logo {
+        width: auto;
+      }
+      /* .footer/.footer-cols/.f-bot keep page-specific max-width:1200px overrides
+   here (styles.css's shared footer rules use exercises.html's 1320px) —
+   intentional per-page difference, not drift, so left as an override rather
+   than deleted. .f-brand/.f-desc/.f-hd/.f-lks/.f-soc/.f-bot-lks were byte-
+   identical (or a strict subset of) the shared rules and are removed. */
+      .f-bot {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding-top: 16px;
+        border-top: 1px solid var(--w05);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page-loader" id="page-loader">
+      <div class="loader-logo">
+        <img src="physiosync-icon.png" alt="" class="loader-logo-base" />
+        <div class="loader-logo-fill">
+          <img src="physiosync-icon.png" alt="" />
+        </div>
+      </div>
+      <span class="loader-brand">PhysioSync</span>
+      <span class="loader-sub" data-ur="لوڈ ہو رہا ہے…">Loading About…</span>
+    </div>
+    <div class="edge-glow et"></div>
+    <div class="edge-glow eb"></div>
+    <div class="edge-glow el"></div>
+    <div class="edge-glow er"></div>
+
+    <nav id="navbar">
+      <a href="index.html" class="nav-logo">
+        <img
+          src="physiosync-icon.png"
+          alt=""
+          class="brand-icon"
+          style="height: 44px"
+        />
+        <img
+          src="physiosync-text-dark.png"
+          alt="PhysioSync"
+          class="brand-text brand-text-dark"
+          style="height: 22px"
+        />
+        <img
+          src="physiosync-text-light.png"
+          alt="PhysioSync"
+          class="brand-text brand-text-light"
+          style="height: 22px"
+        />
+      </a>
+      <div class="nav-links">
+        <a href="exercises.html#hero" class="nl" data-ur="ورزشیں">Exercises</a>
+        <a href="hospitals.html" class="nl" data-ur="ہسپتال">Hospitals</a>
+        <a href="research.html" class="nl" data-ur="تحقیق">Research</a>
+        <a href="about.html" class="nl" data-ur="ہمارے بارے میں">About</a>
+      </div>
+      <div class="nav-right">
+        <a href="index.html" class="theme-tgl" aria-label="Home" title="Home">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            style="width: 15px; height: 15px"
+          >
+            <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+          </svg>
+        </a>
+        <div class="acct-dd" id="acct-dd">
+          <button
+            class="theme-tgl acct-dd-trigger"
+            id="acct-dd-trigger"
+            aria-label="Your account"
+            title="Your account"
+            onclick="toggleAcctDropdown(event)"
+          >
+            <img class="acct-dd-avatar-img" alt="" style="display: none" />
+            <span class="acct-dd-avatar-letter"></span>
+            <svg
+              class="acct-dd-default-ic"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              style="width: 15px; height: 15px"
+            >
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21v-1a8 8 0 0116 0v1" />
+            </svg>
+          </button>
+          <div class="acct-dd-panel" id="acct-dd-panel">
+            <div class="acct-dd-head">
+              <div class="acct-dd-avatar-lg">
+                <img class="acct-dd-avatar-img" alt="" style="display: none" />
+                <span class="acct-dd-avatar-letter"></span>
+                <svg
+                  class="acct-dd-default-ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  style="width: 20px; height: 20px"
+                >
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21v-1a8 8 0 0116 0v1" />
+                </svg>
+              </div>
+              <div style="min-width: 0">
+                <div class="acct-dd-name" id="acct-dd-name">—</div>
+                <div class="acct-dd-email" id="acct-dd-email">—</div>
+              </div>
+            </div>
+            <div class="acct-dd-lks">
+              <a href="account.html"
+                ><svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <rect x="3" y="3" width="7" height="7" />
+                  <rect x="14" y="3" width="7" height="7" />
+                  <rect x="14" y="14" width="7" height="7" />
+                  <rect x="3" y="14" width="7" height="7" /></svg
+                ><span data-ur="ڈیش بورڈ دیکھیں">View Dashboard</span></a
+              >
+              <a href="exercises.html#hero"
+                ><svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 6v6l4 2" /></svg
+                ><span data-ur="ورزش شروع کریں">Start Exercise</span></a
+              >
+              <button class="acct-dd-logout" onclick="logoutUser()">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"
+                  /></svg
+                ><span data-ur="لاگ آؤٹ">Logout</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <button
+          class="theme-tgl"
+          id="lang-tgl"
+          onclick="toggleLang()"
+          aria-label="Switch language"
+          title="Switch language (English / Urdu)"
+        >
+          <span
+            id="lang-tgl-txt"
+            style="
+              font-size: 0.62rem;
+              font-weight: 800;
+              font-family: &quot;Plus Jakarta Sans&quot;, sans-serif;
+              letter-spacing: 0.02em;
+            "
+            >EN</span
+          >
+        </button>
+        <button
+          class="theme-tgl"
+          id="theme-tgl"
+          onclick="toggleTheme()"
+          aria-label="Toggle light/dark theme"
+          title="Toggle theme"
+        >
+          <svg
+            id="theme-ic-sun"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            style="width: 15px; height: 15px"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path
+              d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+            />
+          </svg>
+          <svg
+            id="theme-ic-moon"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            stroke="none"
+            style="width: 15px; height: 15px; display: none"
+          >
+            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+          </svg>
+        </button>
+        <div
+          class="ham"
+          id="ham"
+          onclick="document.getElementById('mob-nav').classList.toggle('open')"
+        >
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+    </nav>
+    <div class="mob-menu" id="mob-nav">
+      <a
+        href="exercises.html#hero"
+        class="nl"
+        data-ur="ورزشیں"
+        onclick="document.getElementById('mob-nav').classList.remove('open')"
+        >Exercises</a
+      >
+      <a
+        href="hospitals.html"
+        class="nl"
+        data-ur="ہسپتال"
+        onclick="document.getElementById('mob-nav').classList.remove('open')"
+        >Hospitals</a
+      >
+      <a
+        href="research.html"
+        class="nl"
+        data-ur="تحقیق"
+        onclick="document.getElementById('mob-nav').classList.remove('open')"
+        >Research</a
+      >
+      <a
+        href="about.html"
+        class="nl"
+        data-ur="ہمارے بارے میں"
+        onclick="document.getElementById('mob-nav').classList.remove('open')"
+        >About</a
+      >
+    </div>
+
+    <!-- HERO -->
+    <section class="ab-hero" id="ab-hero">
+      <div class="blob-parallax"><div class="hero-blob b1"></div></div>
+      <div class="blob-parallax"><div class="hero-blob b2"></div></div>
+      <div class="physio-ecg" aria-hidden="true"></div>
+      <div class="ab-hero-inner">
+        <span class="ab-tag" data-ur="ہماری کہانی">Our Story</span>
+        <h1
+          class="ab-h"
+          data-ur="فزیوتھراپی جو <span>ہمیشہ دسترس میں ہے</span>"
+        >
+          Physiotherapy that's <span>always within reach</span>
+        </h1>
+        <p
+          class="ab-sub"
+          data-ur="PhysioSync ایک سادہ سی مایوسی سے شروع ہوا: اچھی فزیوتھراپی مہنگی ہے، شیڈول کرنا مشکل ہے، اور اکثر کلینک سے نکلتے ہی ختم ہو جاتی ہے۔ ہم نے حقیقی، کیمرے سے تصدیق شدہ رہنمائی گھر لانے کا طریقہ بنایا — نجی، درست، اور استعمال کے لیے مفت۔"
+        >
+          PhysioSync started from a simple frustration: good physiotherapy is
+          expensive, hard to schedule, and often ends the moment you leave the
+          clinic. We built a way to bring real, camera-verified guidance home —
+          private, accurate, and free to use.
+        </p>
+      </div>
+    </section>
+
+    <!-- MISSION -->
+    <section class="section">
+      <div
+        class="sec-blob"
+        style="
+          width: 320px;
+          height: 320px;
+          top: -100px;
+          right: -110px;
+          background: radial-gradient(
+            circle,
+            rgba(225, 29, 72, 0.14),
+            transparent 70%
+          );
+        "
+      ></div>
+      <div class="sec-in">
+        <span class="sec-tag" data-ur="ہم نے یہ کیوں بنایا"
+          >Why We Built This</span
+        >
+        <h2 class="sec-h" data-ur="بحالی کو کلینک کے دروازے پر نہیں رکنا چاہیے">
+          Recovery shouldn't stop at the clinic door
+        </h2>
+        <p
+          class="sec-p"
+          data-ur="زیادہ تر بحالی اپائنٹمنٹس کے درمیان ہوتی ہے — گھر پر، اکیلے، یہ اندازہ لگاتے ہوئے کہ آیا آپ ورزش صحیح کر رہے ہیں۔ PhysioSync اس خلا کو حقیقی پوز ٹریکنگ سے پُر کرتا ہے، نہ کہ کسی ایسی ویڈیو سے جسے آپ کو خود سمجھنا پڑے۔"
+        >
+          Most rehabilitation happens between appointments — at home, alone,
+          guessing whether you're doing an exercise correctly. PhysioSync closes
+          that gap with real pose-tracking, not a video you have to interpret
+          yourself.
+        </p>
+        <div class="mission-grid">
+          <div class="mission-card">
+            <div class="mission-ic">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 6v6l4 2" />
+              </svg>
+            </div>
+            <h3 data-ur="ریئل ٹائم، اندازہ نہیں">Real-time, not guesswork</h3>
+            <p
+              data-ur="ہر دہرائی آپ کے کیمرے کی فیڈ سے حقیقی جوڑ کے زاویے کی ہندسیات سے ناپی جاتی ہے — وہی نشانات جنہیں ایک فزیوتھراپسٹ دیکھتا — تاکہ فارم فیڈبیک یہ ظاہر کرے کہ آپ کا جسم واقعی کیا کر رہا ہے، نہ کہ ایک عمومی اینیمیشن۔"
+            >
+              Every rep is measured with actual joint-angle geometry from your
+              camera feed — the same landmarks a physiotherapist would watch for
+              — so form feedback reflects what your body is actually doing, not
+              a generic animation.
+            </p>
+          </div>
+          <div class="mission-card">
+            <div class="mission-ic">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="11" width="18" height="11" rx="2" />
+                <path d="M7 11V7a5 5 0 0110 0v4" />
+              </svg>
+            </div>
+            <h3 data-ur="ڈیزائن کے اعتبار سے نجی">Private by design</h3>
+            <p
+              data-ur="آپ کا کیمرہ فیڈ مکمل طور پر آپ کی اپنی ڈیوائس پر پروسیس ہوتا ہے۔ کچھ بھی اپ لوڈ، ریکارڈ، یا سرور پر نہیں بھیجا جاتا — وہی پرائیویسی معیار جو ہم اپنے فزیوتھراپی سیشنز کے لیے چاہتے۔"
+            >
+              Your camera feed is processed entirely on your own device. Nothing
+              is uploaded, recorded, or sent to a server — the same privacy
+              standard we'd want for our own physiotherapy sessions.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VALUES -->
+    <section class="section">
+      <div class="sec-in">
+        <span class="sec-tag" data-ur="ہماری رہنمائی کیا کرتی ہے"
+          >What Guides Us</span
+        >
+        <h2
+          class="sec-h"
+          data-ur="کلینیکل اصولوں پر بنایا گیا، شارٹ کٹس پر نہیں"
+        >
+          Built on clinical principles, not shortcuts
+        </h2>
+        <p
+          class="sec-p"
+          data-ur="یہ ایک طبی نوعیت کی پروڈکٹ ہے، اور ہم اسے اسی طرح سمجھتے ہیں — ہر ورزش، اسکور، اور فیڈبیک کا ٹکڑا اس طرح بنایا گیا ہے کہ ایک فزیوتھراپسٹ اس کی حمایت کرے۔"
+        >
+          This is a medical-adjacent product, and we treat it that way — every
+          exercise, score, and piece of feedback is designed to be something a
+          physiotherapist would actually stand behind.
+        </p>
+        <div class="values-grid">
+          <div class="value-card">
+            <div class="value-ic">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M9 12l2 2 4-4" />
+                <circle cx="12" cy="12" r="10" />
+              </svg>
+            </div>
+            <h3 data-ur="پہلے درستگی">Accuracy first</h3>
+            <p
+              data-ur="کوئی جعلی اسکور نہیں۔ اگر ٹریکنگ غیر یقینی ہے، تو ہم ایسا کہتے ہیں بجائے اس کے کہ ایسا نمبر دکھائیں جس کی ہم حمایت نہیں کر سکتے۔"
+            >
+              No fake scores. If tracking is uncertain, we say so instead of
+              showing a number we can't stand behind.
+            </p>
+          </div>
+          <div class="value-card">
+            <div class="value-ic">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 01-3.46 0" />
+              </svg>
+            </div>
+            <h3 data-ur="ابتدائیوں کے لیے محفوظ">Beginner-safe</h3>
+            <p
+              data-ur="لائبریری میں ہر ورزش جان بوجھ کر ہلکی اور کم خطرے والی ہے — بغیر بالمشافہ نگرانی کے گھر پر استعمال کے لیے موزوں۔"
+            >
+              Every exercise in the library is intentionally gentle and low-risk
+              — appropriate for home use without in-person supervision.
+            </p>
+          </div>
+          <div class="value-card">
+            <div class="value-ic">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"
+                />
+              </svg>
+            </div>
+            <h3 data-ur="استعمال کے لیے مفت">Free to use</h3>
+            <p
+              data-ur="کوئی اکاؤنٹ پے وال نہیں، ورزشوں تک رسائی کے لیے کوئی سبسکرپشن نہیں۔ بحالی کی رہنمائی کو قیمت کے پیچھے بند نہیں ہونا چاہیے۔"
+            >
+              No account paywalls, no subscription to access exercises. Recovery
+              guidance shouldn't be gated behind a price tag.
+            </p>
+          </div>
+          <div class="value-card">
+            <div class="value-ic">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
+                <path d="M22 4L12 14.01l-3-3" />
+              </svg>
+            </div>
+            <h3 data-ur="شواہد پر مبنی">Evidence-based</h3>
+            <p
+              data-ur="ہماری تحقیقی لائبریری براہ راست WHO ڈیٹا کا حوالہ دیتی ہے — ہر دعویٰ اپنے ماخذ تک قابل تصدیق ہے، محض کہا نہیں گیا۔"
+            >
+              Our research library cites WHO data directly — every claim is
+              traceable back to its source, not just asserted.
+            </p>
+          </div>
+        </div>
+        <div class="reviewer-card">
+          <img src="amarah.jpg" alt="Amarah Azam, Physiotherapist" />
+          <div>
+            <div class="reviewer-card-name">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5">
+                <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+              </svg>
+              <span data-ur="عمارہ اعظم">Amarah Azam</span>
+            </div>
+            <div class="reviewer-card-role" data-ur="فزیوتھراپسٹ">
+              Physiotherapist
+            </div>
+            <p
+              class="reviewer-card-cred"
+              data-ur=پی این ایس شفاء میں 4 سالہ کلینیکل تجربہ رکھنے والی پاک بحریہ کی لیفٹیننٹ اور فزیوتھراپسٹ۔ ایپ کی لائبریری میں موجود تمام ورزشیں ان کی تصدیق اور منظوری سے شامل کی گئی ہیں۔۔"
+            >
+              Lieutenant in the Pakistan Navy and clinical physiotherapist with
+              4 years of experience at PNS Shifa. Every exercise in this app's
+              library has been reviewed and approved by her.
+            </p>
+            <span class="reviewer-hosp-chip"
+              ><img
+                src="hospitallogos/liaquat_national.png"
+                alt="Liaquat National Hospital"
+            /></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="section">
+      <div
+        class="sec-blob"
+        style="
+          width: 300px;
+          height: 300px;
+          bottom: -120px;
+          left: -100px;
+          background: radial-gradient(
+            circle,
+            rgba(139, 92, 246, 0.14),
+            transparent 70%
+          );
+        "
+      ></div>
+      <div class="sec-in">
+        <span class="sec-tag" data-ur="اعداد میں">In Numbers</span>
+        <h2 class="sec-h" data-ur="آج ایپ میں کیا ہے">
+          What's in the app today
+        </h2>
+        <div class="stats-strip">
+          <div class="stat-box">
+            <div class="stat-num" data-count="7">0</div>
+            <div class="stat-lbl" data-ur="ابتدائی ورزشیں">
+              Beginner Exercises
+            </div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" data-count="5">0</div>
+            <div class="stat-lbl" data-ur="شراکت دار ہسپتال">
+              Partner Hospitals
+            </div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" data-count="0">0</div>
+            <div class="stat-lbl" data-ur="ڈیٹا اپ لوڈ">Data Uploaded</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" data-count="100" data-suffix="%">0</div>
+            <div class="stat-lbl" data-ur="استعمال کے لیے مفت">Free to Use</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="ab-cta">
+      <div class="ab-cta-box">
+        <h2 data-ur="اپنی بحالی شروع کرنے کے لیے تیار ہیں؟">
+          Ready to start your recovery?
+        </h2>
+        <p
+          data-ur="براؤز کرنے کے لیے کوئی سائن اپ فیس نہیں، کوئی اکاؤنٹ درکار نہیں — بس ایک ورزش منتخب کریں اور PhysioSync کو باقی کام کرنے دیں۔"
+        >
+          No signup fees, no account required to browse — just pick an exercise
+          and let PhysioSync guide the rest.
+        </p>
+        <a href="exercises.html#hero" class="ab-cta-btn" data-ur="ورزشیں دیکھیں"
+          >Browse Exercises</a
+        >
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="footer-cols">
+        <div>
+          <div class="f-brand">
+            <img
+              src="physiosync-icon.png"
+              alt=""
+              class="brand-icon"
+              style="height: 44px"
+            />
+            <img
+              src="physiosync-text-dark.png"
+              alt="PhysioSync"
+              class="brand-text brand-text-dark"
+              style="height: 22px"
+            />
+            <img
+              src="physiosync-text-light.png"
+              alt="PhysioSync"
+              class="brand-text brand-text-light"
+              style="height: 22px"
+            />
+          </div>
+          <p
+            class="f-desc"
+            data-ur="PhysioSync کلینیکل معیار کی فزیوتھراپی فراہم کرتا ہے — کرنسی درست کرتا ہے، بحالی میں رہنمائی کرتا ہے، اور ہر ڈیوائس پر پیش رفت ٹریک کرتا ہے۔"
+          >
+            PhysioSync delivers clinical-grade physiotherapy — corrects posture,
+            guides rehabilitation, and tracks progress on every device.
+          </p>
+        </div>
+        <div>
+          <div class="f-hd" data-ur="پلیٹ فارم">Platform</div>
+          <div class="f-lks">
+            <a href="exercises.html#hero" data-ur="ورزشیں">Exercises</a>
+            <a href="hospitals.html" data-ur="ہسپتال">Hospitals</a>
+            <a href="research.html" data-ur="تحقیق">Research</a>
+            <a href="account.html" data-ur="اکاؤنٹ">Account</a>
+            <a href="index.html" data-ur="3D باڈی میپ">3D Body Map</a>
+          </div>
+        </div>
+        <div>
+          <div class="f-hd" data-ur="کمپنی">Company</div>
+          <div class="f-lks">
+            <a href="about.html" data-ur="PhysioSync کے بارے میں"
+              >About PhysioSync</a
+            >
+          </div>
+        </div>
+        <div>
+          <div class="f-hd" data-ur="رابطہ">Contact</div>
+          <div class="f-lks">
+            <span>physiosync@gmail.com</span>
+            <span>0316 2404444</span>
+            <span data-ur="کراچی، پاکستان">Karachi, Pakistan</span>
+          </div>
+        </div>
+      </div>
+      <div class="f-bot">
+        <div class="f-bot-brand">
+          <span data-ur="&copy; 2026 PhysioSync۔ جملہ حقوق محفوظ ہیں۔"
+            >&copy; 2026 PhysioSync. All rights reserved.</span
+          >
+          <span class="f-powered"
+            ><img src="physiosync-icon.png" alt="" /><span
+              data-ur="PhysioSync کی طاقت سے"
+              >Powered by PhysioSync</span
+            ></span
+          >
+        </div>
+        <div class="f-soc">
+          <a
+            href="https://facebook.com/physiosync"
+            target="_blank"
+            rel="noopener"
+            aria-label="Facebook"
+            ><svg viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M22 12a10 10 0 10-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.5-3.89 3.78-3.89 1.1 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0022 12z"
+              /></svg
+          ></a>
+          <a
+            href="https://instagram.com/physiosync"
+            target="_blank"
+            rel="noopener"
+            aria-label="Instagram"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="5" />
+              <circle cx="12" cy="12" r="4" />
+              <circle
+                cx="17.5"
+                cy="6.5"
+                r="1"
+                fill="currentColor"
+                stroke="none"
+              /></svg
+          ></a>
+          <a
+            href="https://twitter.com/physiosync"
+            target="_blank"
+            rel="noopener"
+            aria-label="X (Twitter)"
+            ><svg viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M18.9 2H22l-7.5 8.57L23 22h-6.9l-5.4-6.9L4.6 22H1.5l8.02-9.17L1 2h7.06l4.87 6.3L18.9 2zm-1.2 18h1.7L7.4 4h-1.8l12.1 16z"
+              /></svg
+          ></a>
+          <a
+            href="https://linkedin.com/company/physiosync"
+            target="_blank"
+            rel="noopener"
+            aria-label="LinkedIn"
+            ><svg viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.03-1.85-3.03-1.85 0-2.14 1.45-2.14 2.94v5.66H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.59 0 4.25 2.37 4.25 5.44v6.3zM5.34 7.43a2.06 2.06 0 110-4.12 2.06 2.06 0 010 4.12zM7.12 20.45H3.56V9h3.56v11.45z"
+              /></svg
+          ></a>
+        </div>
+        <div class="f-bot-lks">
+          <a href="#" data-ur="پرائیویسی">Privacy</a
+          ><a href="#" data-ur="شرائط">Terms</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      function syncThemeIcon() {
+        const light =
+          document.documentElement.getAttribute("data-theme") === "light";
+        const sun = document.getElementById("theme-ic-sun"),
+          moon = document.getElementById("theme-ic-moon");
+        if (sun && moon) {
+          sun.style.display = light ? "block" : "none";
+          moon.style.display = light ? "none" : "block";
+        }
+      }
+      function toggleTheme() {
+        const isLight =
+          document.documentElement.getAttribute("data-theme") === "light";
+        if (isLight) {
+          document.documentElement.removeAttribute("data-theme");
+          localStorage.setItem("pah-theme", "dark");
+        } else {
+          document.documentElement.setAttribute("data-theme", "light");
+          localStorage.setItem("pah-theme", "light");
+        }
+        syncThemeIcon();
+      }
+      syncThemeIcon();
+
+      (function () {
+        const acc = JSON.parse(localStorage.getItem("pah_acc") || "null");
+        if (acc) renderAcctDropdown(acc);
+      })();
+
+      // countUp/initMagnetic are shared in reveal.js (previously duplicated).
+
+      // Shared reveal (per-card granularity, matching exercises.html) instead of
+      // the old whole-<section> reveal.
+      initScrollReveal(
+        ".mission-card,.value-card,.stat-box,.sec-tag,.sec-h,.sec-p,.ab-cta-box",
+      );
+      initPageLoader();
+
+      (function initStatsCountUp() {
+        const statsStrip = document.querySelector(".stats-strip");
+        if (!statsStrip) return;
+        const statNums = statsStrip.querySelectorAll(".stat-num");
+        // duration:1100 preserves this page's original countUp default exactly
+        // (the shared function's default is 900, matching account.html instead).
+        const runStats = () =>
+          statNums.forEach((el) =>
+            countUp(el, Number(el.dataset.count), {
+              suffix: el.dataset.suffix,
+              duration: 1100,
+            }),
+          );
+        if (!("IntersectionObserver" in window)) {
+          runStats();
+          return;
+        }
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((e) => {
+              if (e.isIntersecting) {
+                runStats();
+                io.unobserve(e.target);
+              }
+            });
+          },
+          { threshold: 0.3 },
+        );
+        io.observe(statsStrip);
+      })();
+
+      initMagnetic(".ab-cta-btn");
+
+      (function initBlobParallax() {
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (!window.Motion) return;
+        const { animate, scroll } = Motion;
+        const hero = document.getElementById("ab-hero");
+        if (!hero) return;
+        const rates = [-70, 55];
+        document
+          .querySelectorAll("#ab-hero .blob-parallax")
+          .forEach((el, i) => {
+            scroll(animate(el, { y: [0, rates[i % rates.length]] }), {
+              target: hero,
+            });
+          });
+      })();
+    </script>
+  </body>
+</html>
