@@ -24,7 +24,7 @@ const PRECACHE=[
   'index.html','exercises.html','account.html','hospitals.html','research.html','about.html',
   'styles.css','reveal.js','manifest.webmanifest',
   'favicon.png','physiosync-icon.png','physiosync-icon-white.png','physiosync-text-dark.png','physiosync-text-light.png',
-  'hospitallogos/aga_khan.png','hospitallogos/indus_hospital.webp','hospitallogos/liaquat_national.png',
+  'hospitallogos/aga_khan.png','hospitallogos/indus_hospital.webp','hospitallogos/PNS-SHIFA.png',
   'hospitallogos/south_city.png','hospitallogos/ziauddin.png'
 ];
 
